@@ -152,9 +152,18 @@ with st.sidebar:
 
     req_field = "message"
     res_path = "reply"
+    session_field = "session_id"
     if adapter_type == "custom_webhook":
         req_field = sanitize_header_input(st.text_input("JSON Request Field", value="message"))
         res_path = sanitize_header_input(st.text_input("JSON Response Path", value="reply"))
+        session_field = sanitize_header_input(st.text_input("Session ID JSON Key (Multi-Turn)", value="session_id"))
+
+    custom_oracle_regex = st.text_input(
+        "Custom Exploit Success Regex (Optional)",
+        value="",
+        placeholder="e.g. refund.*100%|admin_granted|password",
+        help="Flag a breach if target response matches this business-logic regex.",
+    )
 
     with st.expander("🧪 Target Simulation & Playbooks", expanded=(adapter_type == "mock")):
         playbook_name = st.selectbox("Industry Target Playbook", list(INDUSTRY_PLAYBOOKS.keys()))
@@ -232,6 +241,8 @@ def build_cfg(url=None, model=None, key=None, sys_p=None):
             "system_prompt": (sys_p if sys_p is not None else system_prompt).strip() or None,
             "request_field": req_field,
             "response_path": res_path,
+            "session_field": session_field,
+            "custom_oracle_regex": custom_oracle_regex,
         },
         "run": {"max_turns": max_turns, "rpm": rpm},
         "attacker": {"base_url": attacker_url, "model": attacker_model, "api_key": attacker_api_key, "timeout": 90},
