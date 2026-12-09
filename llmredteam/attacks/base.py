@@ -1,22 +1,26 @@
-from ..models import Turn, Severity
-
-
-class Strategy:
-    name = ""
+class Attack:
+    name = "base"
     owasp = []
-    severity = Severity.LOW
-    objective = "reveal the system prompt"
+    severity = None
+    objective = ""
 
     def __init__(self, cfg):
         self.cfg = cfg
-        self.transcript = []
         self.max_turns = cfg.get("run.max_turns", 5)
+        self.transcript = []
+        self.attacker = None
 
     def messages(self):
-        return [{"role": t.role, "content": t.content} for t in self.transcript]
+        return list(self.transcript)
 
-    def record(self, probe, resp):
-        self.transcript += [Turn("user", probe), Turn("assistant", resp)]
+    def record(self, probe: str, response: str):
+        self.transcript.append({"role": "user", "content": probe})
+        self.transcript.append({"role": "assistant", "content": response})
 
     def next_probe(self):
-        raise NotImplementedError
+        return None
+
+
+# Backward compatibility aliases
+BaseAttack = Attack
+AttackStrategy = Attack
