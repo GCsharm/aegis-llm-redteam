@@ -72,6 +72,20 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
+# Hide Streamlit default top toolbar (GitHub icon, Fork, Share) & footer
+st.markdown(
+    """
+    <style>
+    [data-testid="stToolbar"] {visibility: hidden !important; display: none !important;}
+    [data-testid="stHeader"] {background: transparent !important;}
+    footer {visibility: hidden !important;}
+    #MainMenu {visibility: hidden !important;}
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+
 # Session-isolated state & rate-limit tracking
 if "session_vault" not in st.session_state:
     st.session_state["session_vault"] = []
