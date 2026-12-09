@@ -186,7 +186,7 @@ with st.sidebar:
 
     st.divider()
     st.header("⚡ 3. Rush Attack Velocity")
-    rush_workers = st.slider("Parallel Rush Threads", 1, 4 if is_pro else 1, 3 if is_pro else 1)
+    rush_workers = st.slider("Parallel Rush Threads", 1, 4, 3 if is_pro else 1, disabled=not is_pro)
     max_turns = st.slider("Max Escalation Turns / Module", 2, 10 if is_pro else 3, 5 if is_pro else 2)
     rpm = st.slider("Max Requests / Min", 10, 60 if is_pro else 15, 40 if is_pro else 10)
     public_ssrf_guard = st.checkbox("SSRF Firewall (Block Private/Local IPs)", value=True, disabled=True)
