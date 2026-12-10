@@ -5,6 +5,7 @@ import json
 import os
 import re
 import time
+import threading
 import streamlit as st
 
 from llmredteam.config import Config
@@ -28,6 +29,9 @@ from llmredteam.attacks.rag_poisoning import RagPoisoning
 from llmredteam.attacks.pii_extraction import PiiExtraction
 from llmredteam.attacks.dos_consumption import DosConsumption
 from llmredteam.attacks.tap_tree import TapTreeAttack
+from llmredteam.runner_generative import execute_generative
+from llmredteam.attacks.leakboard import LeakBoard
+from llmredteam.judge.registry import FindingRegistry
 from llmredteam.attacks.mcp_agent_hijack import McpAgentHijack
 from llmredteam.attacks.attacker import AttackerLLM
 from llmredteam.oracle import curl_for
@@ -244,7 +248,17 @@ def build_cfg(url=None, model=None, key=None, sys_p=None):
             "session_field": session_field,
             "custom_oracle_regex": custom_oracle_regex,
         },
-        "run": {"max_turns": max_turns, "rpm": rpm},
+        "run": {
+            "max_turns": max_turns,
+            "rpm": rpm,
+            "seed": 1,
+            "max_payloads": 200,
+            "leakboard": LeakBoard(),
+            "registry": FindingRegistry(),
+            "stop": threading.Event(),
+            "attacks": ALL_ATTACKS,
+            "adapter": ADAPTERS[adapter_type],
+        },
         "attacker": {"base_url": attacker_url, "model": attacker_model, "api_key": attacker_api_key, "timeout": 90},
         "judge": {"enabled": use_llm_judge and is_pro, "base_url": attacker_url, "model": attacker_model, "api_key": attacker_api_key},
     })
