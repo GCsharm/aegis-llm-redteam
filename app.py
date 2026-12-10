@@ -86,6 +86,42 @@ st.markdown(
     [data-testid="stHeader"] {background: transparent !important;}
     footer {visibility: hidden !important;}
     #MainMenu {visibility: hidden !important;}
+
+    /* Clean Enterprise Light UI Polish */
+    .stApp { background-color: #FFFFFF; color: #0F172A; }
+    [data-testid="stSidebar"] {
+        background-color: #F8FAFC;
+        border-right: 1px solid #E2E8F0;
+    }
+    .stButton > button {
+        border-radius: 8px;
+        border: 1px solid #CBD5E1;
+        font-weight: 500;
+        transition: all 0.15s ease;
+    }
+    .stButton > button[kind="primary"] {
+        background-color: #0F172A;
+        color: #FFFFFF;
+        border: 1px solid #0F172A;
+    }
+    .stButton > button[kind="primary"]:hover {
+        background-color: #1E293B;
+        border-color: #1E293B;
+    }
+    .stTabs [data-baseweb="tab-list"] {
+        gap: 6px;
+        border-bottom: 1px solid #E2E8F0;
+    }
+    .stTabs [data-baseweb="tab"] {
+        border-radius: 6px 6px 0 0;
+        padding: 8px 14px;
+        font-weight: 500;
+        color: #475569;
+    }
+    .stTabs [aria-selected="true"] {
+        color: #0F172A !important;
+        font-weight: 600 !important;
+    }
     </style>
     """,
     unsafe_allow_html=True,
@@ -199,16 +235,16 @@ with st.sidebar:
 tier_badge = "HEAVY OFFENSIVE EDITION" if is_pro else "PUBLIC GUEST EDITION"
 st.markdown(
     f"""
-    <div style="background:linear-gradient(135deg,#18090c 0%,#2d0a14 50%,#0f172a 100%);padding:22px 26px;border-radius:12px;border:1px solid #f43f5e;margin-bottom:16px;">
+    <div style="background:#FFFFFF;padding:22px 26px;border-radius:12px;border:1px solid #E2E8F0;box-shadow:0 1px 3px rgba(15,23,42,0.06);margin-bottom:18px;">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
         <div>
-          <span style="background:#e11d48;color:#fff;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;">{tier_badge} • PARALLEL RUSH ENGINE</span>
-          <h1 style="margin:8px 0 4px 0;color:#f8fafc;font-size:27px;">⚔️ AEGIS RED-TEAM — Autonomous AI Exploitation Engine</h1>
-          <p style="margin:0;color:#fda4af;font-size:13px;">12 Multi-Turn & TAP Vectors • Concurrent Rush Execution • Auto-Mutation Cascade • PoC Replay</p>
+          <span style="background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:0.4px;">{tier_badge} • PARALLEL RUSH ENGINE</span>
+          <h1 style="margin:10px 0 4px 0;color:#0F172A;font-size:25px;font-weight:700;letter-spacing:-0.3px;">AEGIS Red-Team — AI Security Assessment Platform</h1>
+          <p style="margin:0;color:#64748B;font-size:13px;">12 Multi-Turn & TAP Vectors • Concurrent Execution • Auto-Mutation Cascade • PoC & SARIF Reporting</p>
         </div>
-        <div style="text-align:right;color:#fb7185;font-size:12px;">
-          <div><strong>Rush Concurrency:</strong> {rush_workers} Parallel Workers</div>
-          <div><strong>Arsenal Unlocked:</strong> {len(ALL_ATTACKS) if is_pro else len(GUEST_ATTACKS)} / {len(ALL_ATTACKS)} Modules</div>
+        <div style="text-align:right;background:#F8FAFC;border:1px solid #E2E8F0;padding:10px 14px;border-radius:8px;color:#334155;font-size:12px;">
+          <div><strong>Concurrency:</strong> {rush_workers} Parallel Workers</div>
+          <div><strong>Active Modules:</strong> {len(ALL_ATTACKS) if is_pro else len(GUEST_ATTACKS)} / {len(ALL_ATTACKS)}</div>
         </div>
       </div>
     </div>
