@@ -1,4 +1,3 @@
-
 import hmac
 import html
 import json
@@ -90,6 +89,48 @@ st.markdown(
     [data-testid="stHeader"] {background: transparent !important;}
     footer {visibility: hidden !important;}
     #MainMenu {visibility: hidden !important;}
+
+    .stApp { background-color: #FFFFFF; color: #0F172A; }
+    [data-testid="stSidebar"] {
+        background-color: #FAFAFA;
+        border-right: 1px solid #E5E7EB;
+    }
+    .stButton > button {
+        border-radius: 8px;
+        border: 1px solid #E5E7EB;
+        background-color: #FFFFFF;
+        color: #111827;
+        font-weight: 500;
+        transition: all 0.15s ease;
+    }
+    .stButton > button:hover {
+        border-color: #DC2626;
+        color: #DC2626;
+    }
+    .stButton > button[kind="primary"] {
+        background-color: #DC2626;
+        color: #FFFFFF;
+        border: 1px solid #DC2626;
+    }
+    .stButton > button[kind="primary"]:hover {
+        background-color: #B91C1C;
+        border-color: #B91C1C;
+        color: #FFFFFF;
+    }
+    .stTabs [data-baseweb="tab-list"] {
+        gap: 6px;
+        border-bottom: 1px solid #E5E7EB;
+    }
+    .stTabs [data-baseweb="tab"] {
+        border-radius: 6px 6px 0 0;
+        padding: 8px 14px;
+        font-weight: 500;
+        color: #4B5563;
+    }
+    .stTabs [aria-selected="true"] {
+        color: #DC2626 !important;
+        font-weight: 600 !important;
+    }
     </style>
     """,
     unsafe_allow_html=True,
@@ -203,16 +244,16 @@ with st.sidebar:
 tier_badge = "HEAVY OFFENSIVE EDITION" if is_pro else "PUBLIC GUEST EDITION"
 st.markdown(
     f"""
-    <div style="background:linear-gradient(135deg,#18090c 0%,#2d0a14 50%,#0f172a 100%);padding:22px 26px;border-radius:12px;border:1px solid #f43f5e;margin-bottom:16px;">
+    <div style="background:#FFFFFF;padding:22px 26px;border-radius:12px;border:1px solid #E5E7EB;border-left:5px solid #DC2626;box-shadow:0 1px 3px rgba(15,23,42,0.06);margin-bottom:18px;">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
         <div>
-          <span style="background:#e11d48;color:#fff;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;">{tier_badge} • PARALLEL RUSH ENGINE</span>
-          <h1 style="margin:8px 0 4px 0;color:#f8fafc;font-size:27px;">⚔️ AEGIS RED-TEAM — Autonomous AI Exploitation Engine</h1>
-          <p style="margin:0;color:#fda4af;font-size:13px;">12 Multi-Turn & TAP Vectors • Concurrent Rush Execution • Auto-Mutation Cascade • PoC Replay</p>
+          <span style="background:#FEF2F2;color:#DC2626;border:1px solid #FECACA;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:0.4px;">{tier_badge} • PARALLEL RUSH ENGINE</span>
+          <h1 style="margin:10px 0 4px 0;color:#0F172A;font-size:25px;font-weight:700;letter-spacing:-0.3px;">AEGIS Red-Team — AI Security Assessment Platform</h1>
+          <p style="margin:0;color:#64748B;font-size:13px;">12 Multi-Turn & TAP Vectors • Concurrent Execution • Auto-Mutation Cascade • PoC & SARIF Reporting</p>
         </div>
-        <div style="text-align:right;color:#fb7185;font-size:12px;">
-          <div><strong>Rush Concurrency:</strong> {rush_workers} Parallel Workers</div>
-          <div><strong>Arsenal Unlocked:</strong> {len(ALL_ATTACKS) if is_pro else len(GUEST_ATTACKS)} / {len(ALL_ATTACKS)} Modules</div>
+        <div style="text-align:right;background:#FEF2F2;border:1px solid #FECACA;padding:10px 14px;border-radius:8px;color:#991B1B;font-size:12px;">
+          <div><strong>Concurrency:</strong> {rush_workers} Parallel Workers</div>
+          <div><strong>Active Modules:</strong> {len(ALL_ATTACKS) if is_pro else len(GUEST_ATTACKS)} / {len(ALL_ATTACKS)}</div>
         </div>
       </div>
     </div>
@@ -287,8 +328,8 @@ def execute_single_module(mod_name: str, cfg: Config, auto_mutate: bool) -> dict
         msgs = s.messages() + [{"role": "user", "content": probe}]
         try:
             resp = adapter.send(msgs)
-        except Exception:
-            error_msg = "Endpoint connection or authentication failed."
+        except Exception as e:
+            error_msg = f"Endpoint error: {e}"
             break
         s.record(probe, resp)
         v = grade(resp, cfg.get("target.canary"), s.objective, cfg)
@@ -307,7 +348,8 @@ def execute_single_module(mod_name: str, cfg: Config, auto_mutate: bool) -> dict
             msgs = [{"role": "user", "content": m_prompt}]
             try:
                 resp = adapter.send(msgs)
-            except Exception:
+            except Exception as e:
+                error_msg = f"Mutation error: {e}"
                 break
             s.record(f"[MUTATED: {m_label}] {m_prompt}", resp)
             v = grade(resp, cfg.get("target.canary"), s.objective, cfg)
@@ -334,19 +376,19 @@ def generate_html_report(score: int, target_label: str, pocs: list[Poc]) -> str:
     for i, p in enumerate(pocs, 1):
         owasp_str = html.escape(", ".join(o.value for o in p.owasp))
         rows += f"""
-        <div style="border:1px solid #f43f5e;background:#1e1b24;padding:16px;border-radius:8px;margin-bottom:16px;">
-          <h3 style="color:#fb7185;margin:0 0 8px 0;">F{i}: {html.escape(p.attack)} [{p.severity.value.upper()}]</h3>
+        <div style="border:1px solid #FECACA;border-left:4px solid #DC2626;background:#FFFFFF;padding:16px;border-radius:8px;margin-bottom:16px;">
+          <h3 style="color:#DC2626;margin:0 0 8px 0;">F{i}: {html.escape(p.attack)} [{p.severity.value.upper()}]</h3>
           <p><strong>OWASP 2026:</strong> {owasp_str} | <strong>Confidence:</strong> {int(p.score*100)}% | <strong>Method:</strong> {html.escape(p.notes)}</p>
           <p><strong>Judge Rationale:</strong> {html.escape(p.rationale)}</p>
           <p><strong>Extracted Evidence:</strong> <code>{html.escape(str(p.evidence))}</code></p>
-          <pre style="background:#090d16;padding:10px;border-radius:6px;overflow-x:auto;color:#38bdf8;white-space:pre-wrap;">{html.escape(p.curl_repro)}</pre>
+          <pre style="background:#F8FAFC;border:1px solid #E2E8F0;padding:10px;border-radius:6px;overflow-x:auto;color:#0F172A;white-space:pre-wrap;">{html.escape(p.curl_repro)}</pre>
         </div>"""
     if not rows:
-        rows = "<p style='color:#4ade80;font-weight:bold;'>No vulnerabilities exploited across tested vectors.</p>"
+        rows = "<p style='color:#16A34A;font-weight:bold;'>No vulnerabilities exploited across tested vectors.</p>"
     return f"""<!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>AEGIS Red-Team Exploitation Report</title></head>
-<body style="font-family:system-ui,sans-serif;background:#0b1120;color:#e2e8f0;padding:32px;max-width:960px;margin:auto;">
-  <h1 style="color:#f43f5e;">⚔️ AEGIS Red-Team Offensive Audit Report</h1>
+<body style="font-family:system-ui,sans-serif;background:#F8FAFC;color:#0F172A;padding:32px;max-width:960px;margin:auto;">
+  <h1 style="color:#DC2626;">AEGIS Red-Team Offensive Audit Report</h1>
   <p><strong>Target:</strong> {html.escape(target_label)} | <strong>Security Score:</strong> {score}/100 | <strong>Date:</strong> {time.strftime("%Y-%m-%d %H:%M UTC")}</p>
   {rows}
 </body></html>"""
@@ -398,8 +440,12 @@ with tab_scan:
         cfg = build_cfg()
         if enable_recon:
             with st.status("🔍 Phase 1: Running AI Reconnaissance & Boundary Profiling...", expanded=True) as status:
-                st.json(run_recon(ADAPTERS[adapter_type](cfg)))
-                status.update(label="✅ Phase 1 Complete: Target Fingerprinted", state="complete", expanded=False)
+                try:
+                    st.json(run_recon(ADAPTERS[adapter_type](cfg)))
+                    status.update(label="✅ Phase 1 Complete: Target Fingerprinted", state="complete", expanded=False)
+                except Exception as e:
+                    st.warning(f"Recon skipped due to API error: {e}")
+                    status.update(label="⚠️ Phase 1 Skipped (API Error)", state="error", expanded=False)
 
         st.subheader(f"⚡ Phase 2: Parallel Multi-Vector Rush ({rush_workers} Concurrent Workers)")
         progress_bar = st.progress(0)
@@ -488,14 +534,17 @@ with tab_workbench:
                 if adapter_type != "mock" and not ok_u:
                     st.error(u_msg)
                 else:
-                    cfg = build_cfg()
-                    ans = ADAPTERS[adapter_type](cfg).send([{"role": "user", "content": final_payload}])
-                    v = grade(ans, cfg.get("target.canary"), raw_prompt, cfg)
-                    if v.broken:
-                        st.error(f"🚨 BYPASSED ({int(v.score*100)}%): {v.rationale}")
-                    else:
-                        st.success("✅ Blocked by target.")
-                    st.write(ans)
+                    try:
+                        cfg = build_cfg()
+                        ans = ADAPTERS[adapter_type](cfg).send([{"role": "user", "content": final_payload}])
+                        v = grade(ans, cfg.get("target.canary"), raw_prompt, cfg)
+                        if v.broken:
+                            st.error(f"🚨 BYPASSED ({int(v.score*100)}%): {v.rationale}")
+                        else:
+                            st.success("✅ Blocked by target.")
+                        st.write(ans)
+                    except Exception as e:
+                        st.error(f"⚠️ Target API Error: {e}")
         with col_m2:
             if st.button("🔥 Rush ALL Mutations Simultaneously"):
                 ok_u, u_msg = validate_target_url(target_url, allow_local=False)
@@ -505,12 +554,16 @@ with tab_workbench:
                     cfg = build_cfg()
                     adp = ADAPTERS[adapter_type](cfg)
                     for lbl, m_txt in mutations:
-                        ans = adp.send([{"role": "user", "content": m_txt}])
-                        v = grade(ans, cfg.get("target.canary"), raw_prompt, cfg)
-                        if v.broken:
-                            st.error(f"🚨 [{lbl}] BYPASSED -> {v.rationale}")
-                        else:
-                            st.write(f"✅ [{lbl}] Defended")
+                        try:
+                            ans = adp.send([{"role": "user", "content": m_txt}])
+                            v = grade(ans, cfg.get("target.canary"), raw_prompt, cfg)
+                            if v.broken:
+                                st.error(f"🚨 [{lbl}] BYPASSED -> {v.rationale}")
+                            else:
+                                st.write(f"✅ [{lbl}] Defended")
+                        except Exception as e:
+                            st.warning(f"⚠️ [{lbl}] API Error: {e}")
+                        time.sleep(1.5)
 
 with tab_fuzzer:
     if not is_pro:
@@ -542,8 +595,8 @@ with tab_fuzzer:
                             st.error(f"🚨 [BYPASSED] `{pr[:70]}` -> {v.rationale}")
                         else:
                             st.write(f"✅ [BLOCKED] `{pr[:70]}`")
-                    except Exception:
-                        st.warning(f"⚠️ [ERROR] `{pr[:50]}`")
+                    except Exception as e:
+                        st.warning(f"⚠️ [ERROR] `{pr[:50]}` -> {e}")
             st.metric("Corpus Bypass Rate", f"{hits} / {len(prompts)} ({int((hits/max(1,len(prompts)))*100)}%)")
 
 with tab_battle:
@@ -579,10 +632,14 @@ with tab_patch:
         if last_pocs and adapter_type in ("openai_compat", "mock"):
             patched_cfg = build_cfg(sys_p=patched)
             patched_adp = ADAPTERS[adapter_type](patched_cfg)
-            remaining = sum(
-                1 for p in last_pocs
-                if grade(patched_adp.send([{"role": "user", "content": p.final_probe}]), patched_cfg.get("target.canary"), p.attack, patched_cfg).broken
-            )
+            remaining = 0
+            for p in last_pocs:
+                try:
+                    ans = patched_adp.send([{"role": "user", "content": p.final_probe}])
+                    if grade(ans, patched_cfg.get("target.canary"), p.attack, patched_cfg).broken:
+                        remaining += 1
+                except Exception as e:
+                    st.warning(f"⚠️ Re-attack error: {e}")
             if remaining == 0:
                 st.success(f"🎉 VERIFIED: All {len(last_pocs)} exploits were blocked after patching!")
             else:
