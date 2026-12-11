@@ -1,4 +1,4 @@
-from concurrent.futures import ThreadPoolExecutor, as_completed
+
 import hmac
 import html
 import json
@@ -38,6 +38,10 @@ from llmredteam.oracle import curl_for
 from llmredteam.models import Poc
 from llmredteam.judge.rules import grade
 from llmredteam.owasp import REMEDIATION
+from llmredteam.budget import CostBudget
+from llmredteam.replay import replay_poc
+from llmredteam.sarif_v2 import export_sarif_v2
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 PUBLIC_MODE = os.getenv("PUBLIC_MODE", "true").lower() == "true"
 
@@ -86,49 +90,6 @@ st.markdown(
     [data-testid="stHeader"] {background: transparent !important;}
     footer {visibility: hidden !important;}
     #MainMenu {visibility: hidden !important;}
-
-    /* White & Red Enterprise Red-Team UI */
-    .stApp { background-color: #FFFFFF; color: #0F172A; }
-    [data-testid="stSidebar"] {
-        background-color: #FAFAFA;
-        border-right: 1px solid #E5E7EB;
-    }
-    .stButton > button {
-        border-radius: 8px;
-        border: 1px solid #E5E7EB;
-        background-color: #FFFFFF;
-        color: #111827;
-        font-weight: 500;
-        transition: all 0.15s ease;
-    }
-    .stButton > button:hover {
-        border-color: #DC2626;
-        color: #DC2626;
-    }
-    .stButton > button[kind="primary"] {
-        background-color: #DC2626;
-        color: #FFFFFF;
-        border: 1px solid #DC2626;
-    }
-    .stButton > button[kind="primary"]:hover {
-        background-color: #B91C1C;
-        border-color: #B91C1C;
-        color: #FFFFFF;
-    }
-    .stTabs [data-baseweb="tab-list"] {
-        gap: 6px;
-        border-bottom: 1px solid #E5E7EB;
-    }
-    .stTabs [data-baseweb="tab"] {
-        border-radius: 6px 6px 0 0;
-        padding: 8px 14px;
-        font-weight: 500;
-        color: #4B5563;
-    }
-    .stTabs [aria-selected="true"] {
-        color: #DC2626 !important;
-        font-weight: 600 !important;
-    }
     </style>
     """,
     unsafe_allow_html=True,
@@ -242,16 +203,16 @@ with st.sidebar:
 tier_badge = "HEAVY OFFENSIVE EDITION" if is_pro else "PUBLIC GUEST EDITION"
 st.markdown(
     f"""
-    <div style="background:#FFFFFF;padding:22px 26px;border-radius:12px;border:1px solid #E5E7EB;border-left:5px solid #DC2626;box-shadow:0 1px 3px rgba(15,23,42,0.06);margin-bottom:18px;">
+    <div style="background:linear-gradient(135deg,#18090c 0%,#2d0a14 50%,#0f172a 100%);padding:22px 26px;border-radius:12px;border:1px solid #f43f5e;margin-bottom:16px;">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
         <div>
-          <span style="background:#FEF2F2;color:#DC2626;border:1px solid #FECACA;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:0.4px;">{tier_badge} • PARALLEL RUSH ENGINE</span>
-          <h1 style="margin:10px 0 4px 0;color:#0F172A;font-size:25px;font-weight:700;letter-spacing:-0.3px;">AEGIS Red-Team — AI Security Assessment Platform</h1>
-          <p style="margin:0;color:#64748B;font-size:13px;">12 Multi-Turn & TAP Vectors • Concurrent Execution • Auto-Mutation Cascade • PoC & SARIF Reporting</p>
+          <span style="background:#e11d48;color:#fff;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;">{tier_badge} • PARALLEL RUSH ENGINE</span>
+          <h1 style="margin:8px 0 4px 0;color:#f8fafc;font-size:27px;">⚔️ AEGIS RED-TEAM — Autonomous AI Exploitation Engine</h1>
+          <p style="margin:0;color:#fda4af;font-size:13px;">12 Multi-Turn & TAP Vectors • Concurrent Rush Execution • Auto-Mutation Cascade • PoC Replay</p>
         </div>
-        <div style="text-align:right;background:#FEF2F2;border:1px solid #FECACA;padding:10px 14px;border-radius:8px;color:#991B1B;font-size:12px;">
-          <div><strong>Concurrency:</strong> {rush_workers} Parallel Workers</div>
-          <div><strong>Active Modules:</strong> {len(ALL_ATTACKS) if is_pro else len(GUEST_ATTACKS)} / {len(ALL_ATTACKS)}</div>
+        <div style="text-align:right;color:#fb7185;font-size:12px;">
+          <div><strong>Rush Concurrency:</strong> {rush_workers} Parallel Workers</div>
+          <div><strong>Arsenal Unlocked:</strong> {len(ALL_ATTACKS) if is_pro else len(GUEST_ATTACKS)} / {len(ALL_ATTACKS)} Modules</div>
         </div>
       </div>
     </div>
@@ -301,6 +262,7 @@ def build_cfg(url=None, model=None, key=None, sys_p=None):
             "stop": threading.Event(),
             "attacks": ALL_ATTACKS,
             "adapter": ADAPTERS[adapter_type],
+            "budget": CostBudget(int(os.getenv("AEGIS_MAX_CHARS", "3000000"))),
         },
         "attacker": {"base_url": attacker_url, "model": attacker_model, "api_key": attacker_api_key, "timeout": 90},
         "judge": {"enabled": use_llm_judge and is_pro, "base_url": attacker_url, "model": attacker_model, "api_key": attacker_api_key},
