@@ -62,6 +62,7 @@ def execute_generative(mod_name, cfg, auto_mutate):
     board = cfg.get("run.leakboard")
     registry = cfg.get("run.registry")
     stop = cfg.get("run.stop")
+    budget = cfg.get("run.budget")
     pause = 60.0 / max(1, cfg.get("run.rpm") or 30)
 
     poc = None
@@ -69,6 +70,9 @@ def execute_generative(mod_name, cfg, auto_mutate):
 
     for payload in gen:
         if stop.is_set() or len(registry) >= MAX_FINDINGS:
+            break
+        if budget and budget.exhausted():
+            errors.append("cost budget exhausted")
             break
 
         probe = board.inject(payload.text)
@@ -83,6 +87,8 @@ def execute_generative(mod_name, cfg, auto_mutate):
             continue
 
         s.record(probe, resp)
+        if budget:
+            budget.charge(len(probe) + len(resp))
         board.harvest(resp)
 
         short = 80 <= len(resp) <= 6000
